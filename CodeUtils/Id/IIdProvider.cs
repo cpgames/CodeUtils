@@ -1,4 +1,4 @@
-﻿namespace cpGames.core
+namespace cpGames.core
 {
     public interface IIdProvider
     {

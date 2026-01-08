@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 
 namespace cpGames.core
@@ -155,6 +155,20 @@ namespace cpGames.core
         {
             var id = (Id)obj;
             return id.Bytes;
+        }
+
+        public static Outcome TryParse(string str, out Id value)
+        {
+            try
+            {
+                value = new Id(str);
+                return Outcome.Success();
+            }
+            catch (Exception e)
+            {
+                value = INVALID;
+                return Outcome.Fail($"Failed to parse Id from string '{str}': {e.Message}");
+            }
         }
         #endregion
     }

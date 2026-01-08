@@ -1,4 +1,4 @@
-﻿namespace cpGames.core
+namespace cpGames.core
 {
     /// <summary>
     /// A useful construct for returning function success or failure with an attached error message.
