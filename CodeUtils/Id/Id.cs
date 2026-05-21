@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 
 namespace cpGames.core
 {
@@ -62,12 +61,6 @@ namespace cpGames.core
         #endregion
 
         #region Methods
-        [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)]
-        private static extern int memcmp(byte[] dest, byte[] src, long count);
-
-        [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)]
-        private static extern int memcpy(byte[] dest, byte[] src, long count);
-
         public static Outcome TryParse(string str, out Id id)
         {
             id = INVALID;
@@ -105,8 +98,14 @@ namespace cpGames.core
             {
                 return false;
             }
-            //return !Bytes.Where((t, i) => t != other.Bytes[i]).Any();
-            return memcmp(Bytes, other.Bytes, Bytes.Length) == 0;
+            for (var i = 0; i < Bytes.Length; i++)
+            {
+                if (Bytes[i] != other.Bytes[i])
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         public byte GetLastByte()
@@ -131,9 +130,17 @@ namespace cpGames.core
             {
                 return 0;
             }
-            var bytes = new byte[] { 0, 0, 0, 0 };
-            memcpy(bytes, Bytes!, Bytes!.Length);
-            return BitConverter.ToInt32(bytes, 0);
+            var b = Bytes!;
+            if (b.Length >= 4)
+            {
+                return BitConverter.ToInt32(b, 0);
+            }
+            var hash = 0;
+            for (var i = 0; i < b.Length; i++)
+            {
+                hash |= b[i] << (i * 8);
+            }
+            return hash;
         }
 
         public static bool operator ==(Id lhs, Id rhs)
