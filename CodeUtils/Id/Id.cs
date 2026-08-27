@@ -7,7 +7,9 @@ namespace cpGames.core
     ///     Can be serialized.
     ///     Generated with <see cref="IdGenerator" />
     /// </summary>
-    public readonly struct Id : IComparable<Id>
+    // IEquatable is load-bearing: without it every Dictionary<Id,...>/HashSet<Id> lookup boxes
+    // both keys through Equals(object) — at ECS scale that's hundreds of KB of GC per frame.
+    public readonly struct Id : IComparable<Id>, IEquatable<Id>
     {
         #region Fields
         public static Id INVALID = new();
@@ -84,7 +86,7 @@ namespace cpGames.core
             return Outcome.Success();
         }
 
-        private bool Equals(Id other)
+        public bool Equals(Id other)
         {
             if (Bytes == null && other.Bytes == null)
             {
